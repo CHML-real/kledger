@@ -20,9 +20,9 @@ No required dependencies.
 ## Install
 
 ```bash
-pip install "kledger @ git+https://github.com/CHML-real/kledger.git"
-pip install "kledger[graph] @ git+https://github.com/CHML-real/kledger.git"
-pip install "kledger[chml] @ git+https://github.com/CHML-real/kledger.git"
+pip install kledger
+pip install "kledger[graph]"   # networkx exporter
+pip install "kledger[chml]"    # tbg / sna exporters
 ```
 
 ## Quick start

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kledger"
-version = "0.1.0"
+version = "0.1.1"
 description = "Two-store knowledge ledger for generative systems: conjectures vs verified knowledge, provenance, typed relations, contradiction detection, cascading retraction and rollback."
 readme = "README.md"
 requires-python = ">=3.10"

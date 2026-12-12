@@ -12,7 +12,7 @@ from .core import Entry, Event, Ledger, LedgerError, Status
 from .export import to_networkx, to_sna, to_tbg
 from .relations import KINDS, Contradiction, ContradictionDetector, RelationEdge, RelationGraph
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __author__ = "Chaemun Lee"
 
 __all__ = [

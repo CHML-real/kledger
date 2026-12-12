@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-12
+
 ### Fixed
 - Return undo payloads in reverse admission order when withdrawing verified entries.
 - Persist undo payloads, typed query and answer values, and graph relations in JSON snapshots.
