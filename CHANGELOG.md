@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Return undo payloads in reverse admission order when withdrawing verified entries.
+- Persist undo payloads, typed query and answer values, and graph relations in JSON snapshots.
+- Guard status transitions and the append-only event log through the public API.
+- Enforce admission and retraction dependencies on explicit `derives` edges.
+- Document GitHub installation and exercise optional exporters in CI.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

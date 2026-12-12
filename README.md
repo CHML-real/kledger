@@ -1,17 +1,18 @@
 # kledger
 
 A two-store knowledge ledger for generative systems: conjectures and verified knowledge are kept apart,
-every claim carries provenance, and every change is an event in an append-only log.
+each entry records its source and parent claims, and every change is an event in an append-only log.
 
 - **Admission needs a named verifier**, and a claim can be verified only when all claims it was derived
   from are verified. Nothing unverified enters the verified store.
 - **Cascading retraction**: retracting a claim demotes every verified claim derived from it back to a
   conjecture.
 - **Rollback with undo payloads**: an admission can carry the update it caused (for example a model-weight
-  change). `retract` and `rollback` return those updates so the caller can undo them exactly.
+  change). `retract` and `rollback` return the affected updates in reverse admission order.
 - **Typed relations** (`supports`, `contradicts`, `refines`, `derives`, `precedes`) and a
   **contradiction detector** (one query with several verified answers, or an explicit `contradicts` edge).
-- **Replayable**: the event log alone reproduces every entry's status; JSON round trip.
+- **Replayable**: the event log reproduces entry statuses, and JSON snapshots preserve relations
+  and active undo data.
 - Exporters to networkx, spectral-narrative-analysis and temporal-belief-graph (optional).
 
 No required dependencies.
@@ -19,9 +20,9 @@ No required dependencies.
 ## Install
 
 ```bash
-pip install kledger
-pip install "kledger[graph]"   # networkx exporter
-pip install "kledger[chml]"    # tbg / sna exporters
+pip install "kledger @ git+https://github.com/CHML-real/kledger.git"
+pip install "kledger[graph] @ git+https://github.com/CHML-real/kledger.git"
+pip install "kledger[chml] @ git+https://github.com/CHML-real/kledger.git"
 ```
 
 ## Quick start
@@ -42,6 +43,31 @@ undo = led.retract(a.key, rnd=3, reason="audit")   # d is demoted to a conjectur
 print(led.counts())
 print(ContradictionDetector().find(led))
 ```
+
+## Relations and snapshots
+
+Use `ledger.relations.relate(parent.key, child.key, "derives")` to add a dependency while the
+child is a conjecture. This has the same effect on admission and cascading retraction as adding
+the parent in `propose(..., parents=[parent.key])`. All relation views for the same ledger share
+the same edges. The detector and exporters use those edges by default.
+
+`entries` provides read-only access to live entry objects, and `log` returns an immutable
+sequence of events. Use the ledger methods to change entry status.
+
+Use `json.dumps(ledger.to_dict())` and `Ledger.from_dict(json.loads(data))` to save and reload.
+Snapshots support JSON scalars and containers, tuples, frozensets, bytes and NumPy arrays
+with plain non-object dtypes. NumPy is required to load a snapshot containing arrays. You
+can use arbitrary in-memory undo objects. Snapshot creation raises `TypeError` for values
+outside the supported types.
+
+Apply returned undo payloads in order. The caller supplies and applies the inverses to its
+external state. If an update overlaps a later change that will remain active, the caller
+must account for that change when applying the inverse.
+
+Version 0.1.0 snapshots created before versioned snapshots omit undo data. They can still be
+loaded. When such a claim would be withdrawn, the default operation raises `LedgerError`
+before making any changes. Pass `allow_missing_updates=True` to proceed when any missing
+external updates can be handled separately.
 
 ## Contributors
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Hashable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from .core import Ledger, LedgerError
 
@@ -12,7 +12,7 @@ __all__ = ["KINDS", "Contradiction", "ContradictionDetector", "RelationEdge", "R
 KINDS = ("supports", "contradicts", "refines", "derives", "precedes")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class RelationEdge:
     src: int
     dst: int
@@ -28,20 +28,20 @@ class RelationEdge:
             raise ValueError("weight must lie in (0, 1]")
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class RelationGraph:
-    """Relations over the entries of one ledger."""
+    """A view of the relations stored in a ledger."""
 
     ledger: Ledger
-    edges: list[RelationEdge] = field(default_factory=list)
 
-    def relate(self, src: int, dst: int, kind: str, weight: float = 1.0) -> RelationEdge:
-        for k in (src, dst):
-            if k not in self.ledger.entries:
-                raise LedgerError(f"unknown entry {k}")
-        e = RelationEdge(src, dst, kind, weight)
-        self.edges.append(e)
-        return e
+    @property
+    def edges(self) -> tuple[RelationEdge, ...]:
+        return tuple(self.ledger._relations)
+
+    def relate(self, src: int, dst: int, kind: str, weight: float = 1.0, *, rnd: int = 0) -> RelationEdge:
+        edge = RelationEdge(src, dst, kind, weight)
+        self.ledger._add_relation(edge, rnd)
+        return edge
 
     def of_kind(self, kind: str) -> list[RelationEdge]:
         return [e for e in self.edges if e.kind == kind]
@@ -50,7 +50,7 @@ class RelationGraph:
         return [e for e in self.edges if key in (e.src, e.dst)]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Contradiction:
     kind: str                 # "functional" | "explicit"
     keys: tuple[int, ...]
@@ -77,8 +77,16 @@ class ContradictionDetector:
             if q not in self.multi and len(answers) > 1:
                 keys = tuple(sorted(k for ks in answers.values() for k in ks))
                 out.append(Contradiction("functional", keys, q))
-        if graph is not None:
-            for r in graph.of_kind("contradicts"):
-                if ledger.entries[r.src].is_verified and ledger.entries[r.dst].is_verified:
-                    out.append(Contradiction("explicit", tuple(sorted((r.src, r.dst)))))
+        graph = _ledger_graph(ledger, graph)
+        for r in graph.of_kind("contradicts"):
+            if ledger.entries[r.src].is_verified and ledger.entries[r.dst].is_verified:
+                out.append(Contradiction("explicit", tuple(sorted((r.src, r.dst)))))
         return out
+
+
+def _ledger_graph(ledger: Ledger, graph: RelationGraph | None) -> RelationGraph:
+    if graph is None:
+        return ledger.relations
+    if graph.ledger is not ledger:
+        raise LedgerError("relation graph belongs to a different ledger")
+    return graph
