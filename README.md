@@ -1,5 +1,7 @@
 # kledger
 
+[![PyPI](https://img.shields.io/pypi/v/kledger)](https://pypi.org/project/kledger/) [![Python](https://img.shields.io/pypi/pyversions/kledger)](https://pypi.org/project/kledger/) [![CI](https://github.com/CHML-real/kledger/actions/workflows/ci.yml/badge.svg)](https://github.com/CHML-real/kledger/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A two-store knowledge ledger for generative systems: conjectures and verified knowledge are kept apart,
 each entry records its source and parent claims, and every change is an event in an append-only log.
 
@@ -68,6 +70,17 @@ Version 0.1.0 snapshots created before versioned snapshots omit undo data. They 
 loaded. When such a claim would be withdrawn, the default operation raises `LedgerError`
 before making any changes. Pass `allow_missing_updates=True` to proceed when any missing
 external updates can be handled separately.
+
+## Related packages
+
+| Package | Role |
+| --- | --- |
+| [epistemic-space](https://pypi.org/project/epistemic-space/) | shared types: predictive simplex, partition lattice, prompt lattice, five-axis outcome, cost ledger |
+| **kledger** (this package) | two-store knowledge ledger with an append-only event log |
+| [epistemic-gate](https://pypi.org/project/epistemic-gate/) | validity gate, efficiency frontier and ontology gate on a MAPIE backend |
+| [duens](https://pypi.org/project/duens/) | dual ensembles, error-correlation estimates and minority hypotheses |
+| [leapsim](https://pypi.org/project/leapsim/) | simulation testbed built on the four packages above |
+| [leapsim-bench](https://github.com/CHML-real/leapsim-bench) | benchmark runs and result files (GitHub only) |
 
 ## Contributors
 
