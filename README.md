@@ -1,6 +1,6 @@
 # kledger
 
-[![PyPI](https://img.shields.io/pypi/v/kledger)](https://pypi.org/project/kledger/) [![Python](https://img.shields.io/pypi/pyversions/kledger)](https://pypi.org/project/kledger/) [![CI](https://github.com/CHML-real/kledger/actions/workflows/ci.yml/badge.svg)](https://github.com/CHML-real/kledger/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/kledger)](https://pypi.org/project/kledger/) [![Python](https://img.shields.io/pypi/pyversions/kledger)](https://pypi.org/project/kledger/) [![CI](https://github.com/CHML-real/kledger/actions/workflows/ci.yml/badge.svg)](https://github.com/CHML-real/kledger/actions/workflows/ci.yml) [![License: CHML Restricted](https://img.shields.io/badge/license-CHML%20Restricted-red.svg)](LICENSE)
 
 A two-store knowledge ledger for generative systems: conjectures and verified knowledge are kept apart,
 each entry records its source and parent claims, and every change is an event in an append-only log.
@@ -89,4 +89,6 @@ external updates can be handled separately.
 
 ## License
 
-MIT
+CHML Restricted License (Korea Exclusion) v1.0 — see [LICENSE](LICENSE).
+Use by nationals and legal entities of the Republic of Korea is not permitted, except for the author, Chaemun Lee (이채문).
+Versions released before 2026-12-17 remain under the MIT License.
